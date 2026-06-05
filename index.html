@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心语倾听 - 高校同辈倾诉平台</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=PingFang+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <div id="top-navbar" class="top-navbar" style="display: none;">
+            <div class="navbar-content">
+                <div class="navbar-brand">💬 心语倾听</div>
+                <div class="navbar-user">
+                    <span class="user-info">
+                        <span id="nav-flower-name"></span>
+                        <span class="user-points">积分: <span id="nav-points">0</span></span>
+                    </span>
+                    <button id="nav-admin-btn" class="nav-btn" style="display: none;">管理后台</button>
+                    <button id="nav-logout-btn" class="nav-btn nav-logout">退出</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="login-page" class="page active">
+            <div class="login-container">
+                <div class="logo-section">
+                    <div class="logo">💬</div>
+                    <h1>心语倾听</h1>
+                    <p>24小时同辈关怀，温暖相伴</p>
+                </div>
+                <div class="login-form">
+                    <input type="text" id="login-username" placeholder="用户名/手机号" class="input-field">
+                    <input type="password" id="login-password" placeholder="密码" class="input-field">
+                    <div id="login-error" class="error-message" style="display: none;"></div>
+                    <button id="login-btn" class="btn btn-primary">登录</button>
+                    <button id="register-btn" class="btn btn-secondary">注册</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="register-page" class="page">
+            <div class="register-container">
+                <div class="logo-section">
+                    <div class="logo">💬</div>
+                    <h1>心语倾听</h1>
+                    <p>开启你的倾听之旅</p>
+                </div>
+                <div class="register-form">
+                    <input type="text" id="reg-username" placeholder="设置用户名" class="input-field">
+                    <input type="text" id="reg-phone" placeholder="手机号" class="input-field">
+                    <input type="text" id="reg-school" placeholder="学校名称（选填）" class="input-field">
+                    <input type="password" id="reg-password" placeholder="设置密码" class="input-field">
+                    <input type="password" id="reg-repassword" placeholder="确认密码" class="input-field">
+                    <div id="reg-error" class="error-message" style="display: none;"></div>
+                    <button id="submit-reg-btn" class="btn btn-primary">完成注册</button>
+                    <button id="back-login-btn" class="btn btn-secondary">返回登录</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="identity-page" class="page">
+            <div class="identity-container">
+                <div class="logo-section">
+                    <div class="logo">💬</div>
+                    <h1>心语倾听</h1>
+                    <p>选择今日份身份</p>
+                </div>
+                <div class="identity-cards">
+                    <div class="identity-card listener-card" id="become-listener">
+                        <div class="card-icon">👂</div>
+                        <h3>我要倾听</h3>
+                        <p>成为温暖的倾听者，用陪伴给予力量</p>
+                        <div class="card-stats">在线倾听者: <span id="online-listeners">128</span></div>
+                    </div>
+                    <div class="identity-card talker-card" id="become-talker">
+                        <div class="card-icon">💭</div>
+                        <h3>我要倾诉</h3>
+                        <p>说出你的烦恼，这里有人倾听</p>
+                        <div class="card-stats">平均等待时间: <span id="wait-time">30秒</span></div>
+                    </div>
+                </div>
+                <div class="quick-nav">
+                    <button id="go-community" class="nav-btn">🌐 进入社区</button>
+                    <button id="go-points" class="nav-btn">🎁 积分商城</button>
+                    <button id="go-profile" class="nav-btn">👤 个人中心</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="talker-page" class="page">
+            <div class="talker-container">
+                <div class="header">
+                    <button id="back-identity" class="back-btn">← 返回</button>
+                    <h2>选择倾诉板块</h2>
+                </div>
+                <div class="category-grid">
+                    <div class="category-item" data-category="academic">📚 学业压力</div>
+                    <div class="category-item" data-category="emotional">❤️ 情感困扰</div>
+                    <div class="category-item" data-category="career">💼 职业规划</div>
+                    <div class="category-item" data-category="interpersonal">👥 人际关系</div>
+                    <div class="category-item" data-category="family">🏠 家庭关系</div>
+                    <div class="category-item" data-category="other">🌟 其他困扰</div>
+                </div>
+                <div class="matching-section" id="matching-section" style="display: none;">
+                    <div class="matching-animation">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring delay-1"></div>
+                        <div class="pulse-ring delay-2"></div>
+                    </div>
+                    <p class="matching-text">正在为您匹配合适的倾听者...</p>
+                    <p class="matching-sub">预计等待时间: <span id="matching-wait">3</span>秒</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="chat-page" class="page">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <button id="back-talker" class="back-btn">← 结束对话</button>
+                    <div class="chat-title">
+                        <span class="listener-flower-name">倾听者: 🌺 暖阳</span>
+                        <span class="online-status online">在线</span>
+                    </div>
+                    <button id="switch-listener" class="action-btn">🔄 更换倾听者</button>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="system-message">匹配成功！请开始您的倾诉，我们会为您保密</div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="chat-input" placeholder="输入您想说的话..." class="input-field">
+                    <button id="send-btn" class="send-btn">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="listener-page" class="page">
+            <div class="listener-container">
+                <div class="header">
+                    <button id="back-identity-2" class="back-btn">← 返回</button>
+                    <h2>倾听者中心</h2>
+                </div>
+                <div class="listener-status" id="listener-status">
+                    <div class="status-offline" id="go-online">
+                        <div class="status-icon offline">💤</div>
+                        <p>当前状态：离线</p>
+                        <button class="btn btn-primary" id="start-online-btn">开始在线待命</button>
+                    </div>
+                    <div class="status-online" id="go-offline" style="display: none;">
+                        <div class="status-icon online">✨</div>
+                        <p>当前状态：在线待命</p>
+                        <button class="btn btn-danger" id="stop-online-btn">结束待命</button>
+                        <div class="online-info">今日已服务: <span id="today-served">0</span>人 | 累计服务: <span id="total-served">0</span>人</div>
+                    </div>
+                </div>
+                <div class="listen-stats-section">
+                    <h3>📊 倾听时长统计</h3>
+                    <div class="listen-stats-cards">
+                        <div class="listen-stat-card">
+                            <div class="listen-stat-icon">⏱️</div>
+                            <div class="listen-stat-info">
+                                <div class="listen-stat-value" id="total-listen-time">0分钟</div>
+                                <div class="listen-stat-label">累计倾听时长</div>
+                            </div>
+                        </div>
+                        <div class="listen-stat-card">
+                            <div class="listen-stat-icon">📅</div>
+                            <div class="listen-stat-info">
+                                <div class="listen-stat-value" id="today-listen-time">0分钟</div>
+                                <div class="listen-stat-label">今日倾听时长</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="view-listen-detail" class="view-detail-btn">查看详细统计 →</button>
+                </div>
+                <div class="listener-tasks" id="listener-tasks">
+                    <h3>待处理任务</h3>
+                    <div class="task-list" id="task-list">
+                        <div class="task-item" id="new-task" style="display: none;">
+                            <div class="task-content">
+                                <span class="task-category">学业压力</span>
+                                <span class="task-msg">有新的倾诉请求等待您的响应</span>
+                            </div>
+                            <button class="btn btn-primary accept-btn">接受任务</button>
+                        </div>
+                        <div class="no-task" id="no-task">
+                            <div class="empty-icon">📭</div>
+                            <p>暂无待处理任务，请保持在线等待</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="listener-chat-page" class="page">
+            <div class="chat-container listener-chat">
+                <div class="chat-header">
+                    <button id="back-listener" class="back-btn">← 结束对话</button>
+                    <div class="chat-title">
+                        <span class="talker-flower-name">倾诉者: 🌻 清风</span>
+                        <span class="online-status online">在线</span>
+                    </div>
+                    <div class="current-chat-time" id="current-chat-time">本次时长: 0分0秒</div>
+                </div>
+                <div class="chat-messages" id="listener-chat-messages">
+                    <div class="system-message">已匹配到倾诉者，请耐心倾听</div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="listener-chat-input" placeholder="输入您想说的话..." class="input-field">
+                    <button id="listener-send-btn" class="send-btn">发送</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="community-page" class="page">
+            <div class="community-container">
+                <div class="header">
+                    <button id="back-identity-3" class="back-btn">← 返回</button>
+                    <h2>心语社区</h2>
+                    <button id="post-topic-btn" class="btn btn-primary">发布话题</button>
+                </div>
+                <div class="community-tabs">
+                    <button class="tab-btn active" data-tab="all">全部</button>
+                    <button class="tab-btn" data-tab="experience">经验分享</button>
+                    <button class="tab-btn" data-tab="discussion">话题讨论</button>
+                    <button class="tab-btn" data-tab="complaint">投诉反馈</button>
+                </div>
+                <div class="topic-list" id="topic-list">
+                    <div class="loading-indicator">加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="points-page" class="page">
+            <div class="points-container">
+                <div class="header">
+                    <button id="back-identity-4" class="back-btn">← 返回</button>
+                    <h2>积分商城</h2>
+                </div>
+                <div class="points-header">
+                    <div class="points-info">
+                        <span class="points-label">我的积分</span>
+                        <span class="points-value" id="my-points">0</span>
+                    </div>
+                    <div class="points-rank">
+                        <span>当前排名：第 <span class="rank-value" id="my-rank">0</span> 位</span>
+                    </div>
+                </div>
+                <div class="points-tabs">
+                    <button class="tab-btn active" data-tab="exchange">积分兑换</button>
+                    <button class="tab-btn" data-tab="history">获取记录</button>
+                    <button class="tab-btn" data-tab="rules">积分规则</button>
+                </div>
+                <div class="exchange-list" id="exchange-list">
+                </div>
+            </div>
+        </div>
+
+        <div id="profile-page" class="page">
+            <div class="profile-container">
+                <div class="header">
+                    <button id="back-identity-5" class="back-btn">← 返回</button>
+                    <h2>个人中心</h2>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar" id="profile-avatar">🌺</div>
+                    <div class="profile-info">
+                        <h3 class="profile-name" id="profile-name">未登录</h3>
+                        <p class="profile-school" id="profile-school">--</p>
+                        <p class="profile-role" id="profile-role">普通用户</p>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="profile-served">0</span>
+                            <span class="stat-label">服务次数</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="profile-rating">5.0</span>
+                            <span class="stat-label">平均评分</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="profile-points">0</span>
+                            <span class="stat-label">积分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="menu-list">
+                    <button class="menu-item" id="edit-profile">✏️ 编辑资料</button>
+                    <button class="menu-item" id="complaint-center">📝 投诉中心</button>
+                    <button class="menu-item" id="feedback-center">💡 意见反馈</button>
+                    <button class="menu-item" id="privacy-settings">🔒 隐私设置</button>
+                    <button class="menu-item" id="about-us">ℹ️ 关于我们</button>
+                    <button class="menu-item danger" id="logout-btn">🚪 退出登录</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-page" class="page">
+            <div class="admin-container">
+                <div class="header">
+                    <button id="back-from-admin" class="back-btn">← 返回</button>
+                    <h2>管理后台</h2>
+                </div>
+                <div class="admin-tabs">
+                    <button class="tab-btn active" data-admin-tab="users">用户管理</button>
+                    <button class="tab-btn" data-admin-tab="complaints">投诉管理</button>
+                    <button class="tab-btn" data-admin-tab="feedback">反馈管理</button>
+                </div>
+                <div class="admin-content" id="admin-content">
+                    <div class="loading-indicator">加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="complaint-page" class="page">
+            <div class="complaint-container">
+                <div class="header">
+                    <button id="back-profile" class="back-btn">← 返回</button>
+                    <h2>投诉中心</h2>
+                </div>
+                <div class="complaint-form">
+                    <div class="form-group">
+                        <label>投诉类型</label>
+                        <select id="complaint-type" class="input-field">
+                            <option value="">请选择投诉类型</option>
+                            <option value="privacy">泄露隐私</option>
+                            <option value="attitude">态度恶劣</option>
+                            <option value="perfunctory">敷衍沟通</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>被投诉者花名</label>
+                        <input type="text" id="complaint-target" placeholder="请输入被投诉者花名" class="input-field">
+                    </div>
+                    <div class="form-group">
+                        <label>投诉内容</label>
+                        <textarea id="complaint-content" placeholder="请详细描述投诉内容..." class="input-field textarea"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>相关证据（选填）</label>
+                        <input type="file" id="complaint-evidence" class="input-field file-input">
+                    </div>
+                    <button id="submit-complaint" class="btn btn-primary">提交投诉</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="feedback-page" class="page">
+            <div class="feedback-container">
+                <div class="header">
+                    <button id="back-profile-2" class="back-btn">← 返回</button>
+                    <h2>意见反馈</h2>
+                </div>
+                <div class="feedback-form">
+                    <div class="form-group">
+                        <label>反馈类型</label>
+                        <select id="feedback-type" class="input-field">
+                            <option value="">请选择反馈类型</option>
+                            <option value="function">功能建议</option>
+                            <option value="interface">界面设计</option>
+                            <option value="operation">运营模式</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>反馈内容</label>
+                        <textarea id="feedback-content" placeholder="请详细描述您的建议..." class="input-field textarea"></textarea>
+                    </div>
+                    <button id="submit-feedback" class="btn btn-primary">提交反馈</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="post-topic-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>发布话题</h3>
+                    <button class="close-modal" id="close-post-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>话题分类</label>
+                        <select id="post-category" class="input-field">
+                            <option value="experience">经验分享</option>
+                            <option value="discussion">话题讨论</option>
+                            <option value="complaint">投诉反馈</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>话题标题</label>
+                        <input type="text" id="post-title" placeholder="请输入话题标题" class="input-field">
+                    </div>
+                    <div class="form-group">
+                        <label>话题内容</label>
+                        <textarea id="post-content" placeholder="请输入话题内容..." class="input-field textarea"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="post-anonymous"> 匿名发布
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="submit-post" class="btn btn-primary">发布</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="edit-profile-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>编辑资料</h3>
+                    <button class="close-modal" id="close-edit-profile">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>花名</label>
+                        <input type="text" id="edit-flowername" placeholder="设置您的花名" class="input-field">
+                    </div>
+                    <div class="form-group">
+                        <label>学校</label>
+                        <input type="text" id="edit-school" placeholder="请输入学校名称" class="input-field">
+                    </div>
+                    <div class="form-group">
+                        <label>专业</label>
+                        <input type="text" id="edit-major" placeholder="请输入专业" class="input-field">
+                    </div>
+                    <div class="form-group">
+                        <label>个人简介</label>
+                        <textarea id="edit-bio" placeholder="请输入个人简介..." class="input-field textarea"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-profile" class="btn btn-primary">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="privacy-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>隐私设置</h3>
+                    <button class="close-modal" id="close-privacy">×</button>
+                </div>
+                <div class="modal-body">
+                    <div style="padding:10px 0;">
+                        <h4 style="color:#667eea;margin-bottom:15px;">🔒 隐私保护政策</h4>
+                        <div style="background:#f8f9fa;padding:15px;border-radius:10px;font-size:14px;line-height:1.8;color:#666;">
+                            <p style="margin-bottom:15px;"><strong>1. 信息保护</strong></p>
+                            <p style="margin-bottom:15px;">我们严格保护您的个人信息安全，所有聊天记录仅存储在本地设备，服务器不保存任何对话内容。</p>
+                            
+                            <p style="margin-bottom:15px;"><strong>2. 匿名机制</strong></p>
+                            <p style="margin-bottom:15px;">您可以使用花名进行交流，无需透露真实身份。我们鼓励用户保护自己的隐私。</p>
+                            
+                            <p style="margin-bottom:15px;"><strong>3. 数据安全</strong></p>
+                            <p style="margin-bottom:15px;">采用端到端加密技术，确保您的通信内容不会被第三方获取。</p>
+                            
+                            <p style="margin-bottom:15px;"><strong>4. 隐私控制</strong></p>
+                            <p>您可以随时在设置中清除本地数据，或联系客服删除账号信息。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="app.hideModal('privacy-modal')">我知道了</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="about-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>关于我们</h3>
+                    <button class="close-modal" id="close-about">×</button>
+                </div>
+                <div class="modal-body">
+                    <div style="text-align:center;padding:20px 0;">
+                        <div style="font-size:64px;margin-bottom:20px;">💬</div>
+                        <h2 style="color:#667eea;margin-bottom:15px;">心语倾听</h2>
+                        <p style="color:#666;margin-bottom:20px;line-height:1.8;">
+                            一款聚焦高校学生群体的同辈关怀型线上倾诉平台
+                        </p>
+                        <div style="background:#f8f9fa;padding:20px;border-radius:10px;text-align:left;">
+                            <h4 style="color:#333;margin-bottom:10px;">我们的使命</h4>
+                            <p style="color:#666;font-size:14px;margin-bottom:15px;line-height:1.8;">
+                                打造安全、便捷、温暖的匿名倾诉空间，让每一个高校学生都能找到倾诉的出口。
+                            </p>
+                            
+                            <h4 style="color:#333;margin-bottom:10px;">核心功能</h4>
+                            <ul style="color:#666;font-size:14px;line-height:2;">
+                                <li>24小时即时倾诉匹配</li>
+                                <li>同辈共情互助</li>
+                                <li>积分激励体系</li>
+                                <li>社区话题讨论</li>
+                            </ul>
+                            
+                            <h4 style="color:#333;margin-bottom:10px;margin-top:15px;">联系我们</h4>
+                            <p style="color:#666;font-size:14px;">邮箱：contact@xinyuqingting.com</p>
+                            <p style="color:#666;font-size:14px;">微信公众号：心语倾听</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="app.hideModal('about-modal')">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="listen-detail-modal" class="modal">
+            <div class="modal-content" style="max-width:500px;">
+                <div class="modal-header">
+                    <h3>📊 倾听时长详细统计</h3>
+                    <button class="close-modal" id="close-listen-detail">×</button>
+                </div>
+                <div class="modal-body" id="listen-detail-content">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="app.hideModal('listen-detail-modal')">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="topic-detail-modal" class="modal">
+            <div class="modal-content" style="max-width:600px;">
+                <div class="modal-header">
+                    <h3 id="topic-detail-title">话题详情</h3>
+                    <button class="close-modal" id="close-topic-detail">×</button>
+                </div>
+                <div class="modal-body" id="topic-detail-content">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="app.hideModal('topic-detail-modal')">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
