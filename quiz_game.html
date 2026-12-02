@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全会关键词分类闯关</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;user-select:none}
+        body{background:#162938;color:#fff;overflow:hidden}
+        button{cursor:pointer;border:none;color:#fff}
+
+        /* ===== 通用界面 ===== */
+        .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center}
+        .screen.active{display:flex}
+
+        /* ===== 模式选择界面 ===== */
+        #start-screen{background:#162938}
+        #start-screen h1{font-size:48px;color:#ffd700;margin-bottom:12px}
+        #start-screen p{font-size:18px;color:#8fb4d1;margin-bottom:50px}
+        .mode-btn{width:280px;height:90px;font-size:28px;border-radius:14px;margin:14px;background:#2c78c2;cursor:pointer;border:none;color:#fff}
+        .mode-btn:hover{background:#3a8edc}
+        .mode-btn.pk{background:#d63a3a}
+        .mode-btn.pk:hover{background:#ea4a4a}
+
+        /* ===== 抽签界面 ===== */
+        #pick-screen{background:#162938}
+        #pick-title{font-size:32px;color:#ffd700;margin-bottom:24px}
+        .pick-box{display:flex;gap:60px;margin-bottom:30px}
+        .pick-item{display:flex;flex-direction:column;align-items:center}
+        .pick-item .label{font-size:22px;margin-bottom:12px;color:#8fb4d1}
+        .circle{width:260px;height:260px;border-radius:50%;border:6px solid #2c78c2;display:flex;align-items:center;justify-content:center;background:#1f3b52;font-size:28px;text-align:center;padding:16px}
+        .circle.blue{border-color:#2c78c2}
+        .circle.red{border-color:#d63a3a}
+        .circle.red{background:#3a1f1f}
+        .pick-item.left .label{color:#6ab7ff}
+        .pick-item.right .label{color:#ff4d4d}
+        #btn-start-pick{padding:14px 50px;font-size:26px;background:#1f9b42;border-radius:10px}
+        #btn-start-game{margin-top:14px;padding:12px 40px;font-size:24px;background:#2c78c2;border-radius:10px;display:none}
+
+        /* ===== 游戏界面（单栏/分栏共用） ===== */
+        #game-screen{padding:0}
+        .lane{position:relative;height:100%;overflow:hidden}
+        .lane.full{width:100%}
+        .lane.half{width:50%;float:left;border-right:2px dashed rgba(255,255,255,0.15)}
+        .lane.half:last-child{border-right:none}
+        .lane.blue{background:#162938}
+        .lane.red{background:#3a1212}
+        .lane.red *:not(.basket):not(.btn) {color:#fff}
+
+        .lane-info{height:60px;background:rgba(0,0,0,0.35);display:flex;justify-content:space-between;padding:0 14px;align-items:center;font-size:15px}
+        .lane-name{font-size:18px;font-weight:bold}
+        .lane.blue .lane-name{color:#6ab7ff}
+        .lane.red .lane-name{color:#ff4d4d}
+
+        .lane-area{position:relative;width:100%;height:calc(100vh - 60px)}
+        .word{position:absolute;top:0;background:#2c78c2;padding:6px 14px;border-radius:8px;font-size:20px;white-space:nowrap;left:50%;transform:translateX(-50%)}
+        .lane.red .word{background:#d63a3a}
+
+        .basket{position:absolute;bottom:60px;width:48%;height:60px;border-top:4px solid #fff;font-size:18px;text-align:center;line-height:56px}
+        .basket.left{left:1%;background:#1f9b42}
+        .basket.right{right:1%;background:#d63a3a}
+        .tip{position:absolute;top:70px;width:100%;text-align:center;font-size:22px;color:#ffd700}
+        .btn{position:absolute;bottom:0;width:48%;height:60px;font-size:22px;background:rgba(255,255,255,0.12);border:none;color:#fff}
+        .btn.left{left:1%;border-top:3px solid #1f9b42}
+        .btn.right{right:1%;border-top:3px solid #d63a3a}
+        .key-hint{font-size:12px;color:#aaa;margin-top:2px}
+
+        /* ===== 遮罩 & 结算 ===== */
+        #mask{position:fixed;inset:0;background:rgba(0,0,0,0.78);display:none;align-items:center;justify-content:center;z-index:50}
+        #mask.show{display:flex}
+        .result-box{background:#234460;padding:40px 60px;border-radius:16px;text-align:center;min-width:400px}
+        .result-box h2{color:#ffd700;margin-bottom:20px;font-size:32px}
+        .result-box .score-line{font-size:22px;margin:8px 0}
+        .result-box .score-line.blue{color:#6ab7ff}
+        .result-box .score-line.red{color:#ff4d4d}
+        .result-box .winner{font-size:30px;color:#ffd700;margin:20px 0;font-weight:bold}
+        .result-box button{margin-top:18px;padding:12px 34px;font-size:20px;background:#1f9b42;border-radius:8px}
+
+        /* ===== 题库面板 ===== */
+        #bankPanel{position:fixed;top:10%;left:50%;transform:translateX(-50%);background:#0f2030;padding:30px;border-radius:14px;z-index:999;display:none;width:620px;color:#fff}
+        #bankPanel h3{color:#ffd700;margin-bottom:16px}
+        #bankPanel p{margin-top:6px;line-height:1.6;font-size:14px}
+        .green{color:#48d979}
+        .red{color:#ff7b7b}
+
+        /* ===== 中间分隔线（PK 模式） ===== */
+        #divider{position:absolute;top:60px;bottom:0;left:50%;width:4px;background:linear-gradient(to bottom,transparent,#ffd700,transparent);transform:translateX(-50%);z-index:5;display:none}
+        #divider.show{display:block}
+
+        /* ===== 3秒倒计时覆盖层 ===== */
+        #countdownOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:40}
+        #countdownOverlay.show{display:flex}
+        #countdownNum{font-size:220px;color:#ffd700;font-weight:bold;text-shadow:0 0 40px rgba(255,215,0,0.6)}
+        #countdownNum.pulse{animation:pulse 0.6s ease-out}
+        @keyframes pulse{0%{transform:scale(0.2);opacity:0}40%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+        #countdownGo{font-size:160px;color:#48d979;font-weight:bold;text-shadow:0 0 40px rgba(72,217,121,0.6);animation:pulse 0.5s ease-out}
+    </style>
+</head>
+<body>
+
+    <!-- ========== 开始界面 ========== -->
+    <div id="start-screen" class="screen active">
+        <h1>全会关键词分类闯关</h1>
+        <p>🎯 团支部理论学习互动小游戏</p>
+        <button class="mode-btn" onclick="startGame('solo')">👤 单人闯关</button>
+        <button class="mode-btn pk" onclick="startGame('pk')">⚔️ PK 对战</button>
+        <p style="margin-top:40px;font-size:13px;color:#5a7a94">键盘：←→ 方向键 或 A/D 键分类 &nbsp;|&nbsp; H 键调出题库</p>
+    </div>
+
+    <!-- ========== 抽签界面 ========== -->
+    <div id="pick-screen" class="screen">
+        <div id="pick-title">🎯 随机抽取答题团员</div>
+        <div class="pick-box" id="pick-box">
+            <div class="pick-item">
+                <div class="label">答题者</div>
+                <div class="circle blue" id="circle-single">准备抽取</div>
+            </div>
+        </div>
+        <button id="btn-start-pick">开始抽取</button>
+        <button id="btn-start-game">进入游戏</button>
+        <button style="margin-top:10px;background:#555;padding:8px 24px;font-size:16px;border-radius:8px" onclick="backToStart()">← 返回选择</button>
+    </div>
+
+    <!-- ========== 游戏界面 ========== -->
+    <div id="game-screen" class="screen">
+        <div id="divider"></div>
+        <div id="lane-container" style="width:100%;height:100%"></div>
+    </div>
+
+    <!-- ========== 结算遮罩 ========== -->
+    <div id="mask">
+        <div class="result-box">
+            <h2 id="result-title">游戏结束</h2>
+            <div id="result-content"></div>
+            <button onclick="backToPick()">🔄 再来一局</button>
+            <button style="background:#555;margin-left:10px" onclick="backToStart()">🏠 返回首页</button>
+        </div>
+    </div>
+
+    <!-- ========== 题库面板 ========== -->
+    <div id="bankPanel">
+        <h3>📖 题库备查（H 键调出/关闭）</h3>
+        <div><strong class="green">✅ 全会核心词</strong><p id="showRight"></p></div>
+        <div><strong class="red">⚠ 迷惑干扰词</strong><p id="showWrong"></p></div>
+    </div>
+
+    <!-- ========== 3秒倒计时 ========== -->
+    <div id="countdownOverlay"><div id="countdownNum">3</div></div>
+
+<script>
+// ================= 题库 & 名单 =================
+const nameList = [
+    "陈文杰","傅由苏","陈佳俊","李潞","杨钧升","杨佳",
+    "吴屿鹭","殷乐","陈怡琳","宁萌凡","燕佳彤","宋沄鑫","张斌驰"
+];
+const rightList = [
+    "中国式现代化","高质量发展","新质生产力","科技自立自强",
+    "创新驱动发展","绿色低碳转型","文化自信自强","青年强则国家强",
+    "城乡融合发展","共同富裕","民生保障","对外开放深化",
+    "十五五规划","乡村全面振兴","区域协调发展",
+    "产业链供应链韧性","高水平社会主义市场经济体制",
+    "更高水平平安中国","全过程人民民主","依法治国",
+    "社会主义核心价值观","人与自然和谐共生","青年担当",
+    "民族团结进步","国家治理体系和治理能力现代化",
+    "建军一百年奋斗目标","建设教育强国",
+    "健康中国战略","制造强国建设","数字中国建设",
+    "交通强国","航天强国","网络强国","海洋强国",
+    "能源强国","人才强国","文化强国","贸易强国",
+    "金融强国","农业强国","美丽中国","法治中国",
+    "社会治理共同体","总体国家安全观","新发展理念",
+    "新发展格局","扩大内需战略","供给侧结构性改革",
+    "高水平对外开放","京津冀协同发展","长三角一体化发展",
+    "粤港澳大湾区建设","成渝地区双城经济圈",
+    "黄河流域生态保护和高质量发展","长江经济带发展",
+    "东北全面振兴","中部地区高质量发展","西部大开发",
+    "东部地区率先发展","自由贸易试验区","海南自由贸易港",
+    "高质量共建一带一路","全球发展倡议","全球安全倡议",
+    "全球文明倡议","人类命运共同体","中国式现代化新道路"
+];
+const wrongList = [
+    "快速GDP赶超战略","照搬西方发展模式","短期政绩优先导向",
+    "单一产业集中发展","重速度轻质量模式","万能发展模板照搬",
+    "躺平式执政理念","全面极速脱碳","资本至上发展观",
+    "经济发展先于安全","追求表面光鲜政绩","粗放式增长模式",
+    "以GDP为唯一目标","先污染后治理","快速富裕赶超计划",
+    "照搬照抄外国经验","效率优先兼顾公平","国企私有化改革",
+    "地方债务快速化解","房地产作为支柱产业",
+    "全面西化思潮","普世价值至上论","新自由主义经济学",
+    "休克疗法转轨","外资主导经济","出口导向战略优先",
+    "财政赤字货币化","量化宽松常态化","监管放松促发展",
+    "金融自由化改革","要素完全市场化","土地自由流转",
+    "教育完全市场化","医疗完全商业化","养老私营化为主",
+    "军队国家化","三权分立制","多党轮流执政",
+    "联邦制取代单一制","地方分权最大化","中央最小政府",
+    "唯GDP论英雄","数字脱贫","虚假政绩工程",
+    "突击式环保运动","运动式执法","过度监管抑制创新"
+];
+
+document.getElementById("showRight").innerText = rightList.join("，");
+document.getElementById("showWrong").innerText = wrongList.join("，");
+
+// ================= 全局状态 =================
+let mode = "solo";          // 'solo' | 'pk'
+let pickedNames = [];       // 抽签结果
+let lanes = [];             // 两边 lane 的运行时数据
+let countdownTimer = null;
+let laneTimers = [];
+
+const GAME_TIME = 60;
+const INIT_SPEED = 0.55;
+const SPEED_STEP = 0.12;
+
+// ================= 界面切换 =================
+function showScreen(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+function backToStart(){
+    stopAllGames();
+    document.getElementById("mask").classList.remove("show");
+    document.getElementById("divider").classList.remove("show");
+    document.getElementById("countdownOverlay").classList.remove("show");
+    showScreen("start-screen");
+}
+function backToPick(){
+    stopAllGames();
+    document.getElementById("mask").classList.remove("show");
+    document.getElementById("divider").classList.remove("show");
+    document.getElementById("countdownOverlay").classList.remove("show");
+    buildPickUI();
+    showScreen("pick-screen");
+}
+
+// ================= 开始游戏（选择模式） =================
+function startGame(m){
+    mode = m;
+    pickedNames = [];
+    buildPickUI();
+    showScreen("pick-screen");
+}
+
+// ================= 构建抽签界面 =================
+function buildPickUI(){
+    const box = document.getElementById("pick-box");
+    const title = document.getElementById("pick-title");
+    box.innerHTML = "";
+    if(mode === "solo"){
+        title.innerText = "🎯 随机抽取答题团员";
+        box.innerHTML = `<div class="pick-item">
+            <div class="label">答题者</div>
+            <div class="circle blue" id="circle-left">准备抽取</div>
+        </div>`;
+    }else{
+        title.innerText = "🎯 红蓝双方各抽 1 人";
+        box.innerHTML = `
+        <div class="pick-item left">
+            <div class="label">🔵 蓝方</div>
+            <div class="circle blue" id="circle-left">准备抽取</div>
+        </div>
+        <div class="pick-item right">
+            <div class="label">🔴 红方</div>
+            <div class="circle red" id="circle-right">准备抽取</div>
+        </div>`;
+    }
+    const btnStart = document.getElementById("btn-start-pick");
+    const btnGame = document.getElementById("btn-start-game");
+    btnStart.style.display = "inline-block";
+    btnGame.style.display = "none";
+    btnStart.onclick = startPick;
+}
+
+// ================= 抽签逻辑 =================
+function startPick(){
+    pickedNames = [];
+    let elLeft = document.getElementById("circle-left");
+    let elRight = document.getElementById("circle-right");
+    let btnStart = document.getElementById("btn-start-pick");
+    let btnGame = document.getElementById("btn-start-game");
+    btnStart.disabled = true;
+    btnStart.innerText = "抽取中...";
+
+    if(mode === "solo"){
+        pickedNames = [""];
+        let run = 0;
+        let t = setInterval(()=>{
+            elLeft.innerText = nameList[Math.floor(Math.random()*nameList.length)];
+            run++;
+            if(run >= 35){
+                clearInterval(t);
+                pickedNames[0] = elLeft.innerText;
+                btnStart.disabled = false;
+                btnStart.innerText = "重新抽取";
+                btnGame.style.display = "inline-block";
+            }
+        }, 75);
+    }else{
+        pickedNames = ["", ""];
+        let run = 0;
+        let t = setInterval(()=>{
+            elLeft.innerText = nameList[Math.floor(Math.random()*nameList.length)];
+            elRight.innerText = nameList[Math.floor(Math.random()*nameList.length)];
+            run++;
+            if(run >= 35){
+                clearInterval(t);
+                pickedNames[0] = elLeft.innerText;
+                pickedNames[1] = elRight.innerText;
+                btnStart.disabled = false;
+                btnStart.innerText = "重新抽取";
+                btnGame.style.display = "inline-block";
+            }
+        }, 75);
+    }
+
+    btnGame.onclick = enterGame;
+}
+
+// ================= 进入游戏 =================
+function enterGame(){
+    stopAllGames();
+    const container = document.getElementById("lane-container");
+    container.innerHTML = "";
+    lanes = [];
+
+    if(mode === "solo"){
+        container.innerHTML = buildLaneHTML("A", pickedNames[0], "full", "blue");
+        lanes.push(createLane("solo", "A", pickedNames[0], container.querySelector(".lane")));
+        document.getElementById("divider").classList.remove("show");
+    }else{
+        container.innerHTML =
+            buildLaneHTML("L", pickedNames[0], "half", "blue") +
+            buildLaneHTML("R", pickedNames[1], "half", "red");
+        document.getElementById("divider").classList.add("show");
+        const halves = container.querySelectorAll(".lane.half");
+        lanes.push(createLane("L", "A/D键", pickedNames[0], halves[0]));
+        lanes.push(createLane("R", "←→键", pickedNames[1], halves[1]));
+    }
+
+    showScreen("game-screen");
+    lanes.forEach(l => l.init());
+    runCountdown();
+}
+
+function runCountdown(){
+    const overlay = document.getElementById("countdownOverlay");
+    const num = document.getElementById("countdownNum");
+    let n = 3;
+    overlay.classList.add("show");
+    num.id = "countdownNum";
+    num.innerText = n;
+    num.className = "pulse";
+    const tick = setInterval(()=>{
+        n--;
+        if(n > 0){
+            num.id = "countdownNum";
+            num.innerText = n;
+            num.className = ""; void num.offsetWidth; num.className = "pulse";
+        }else if(n === 0){
+            num.id = "countdownGo";
+            num.innerText = "GO!";
+            num.className = ""; void num.offsetWidth; num.className = "pulse";
+        }else{
+            clearInterval(tick);
+            overlay.classList.remove("show");
+            num.innerText = "3";
+            num.id = "countdownNum";
+            num.className = "";
+            lanes.forEach(l => l.start());
+        }
+    }, 1000);
+}
+
+function buildLaneHTML(side, name, size, color){
+    const sideLabel = side === "L" ? "🔵 蓝方" : side === "R" ? "🔴 红方" : "";
+    const keyHint = side === "L" ? "A=核心 / D=干扰" : side === "R" ? "←=核心 / →=干扰" : "←→键分类";
+    return `<div class="lane ${size} ${color}" data-side="${side}">
+        <div class="lane-info">
+            <span class="lane-name">${sideLabel} ${name}</span>
+            <span>✅<span class="ok">0</span> ❌<span class="fail">0</span> | 得分:<span class="score">0</span></span>
+            <span>⏱<span class="time">${GAME_TIME}</span>s</span>
+        </div>
+        <div class="lane-area">
+            <div class="tip"></div>
+            <div class="basket left">全会核心词</div>
+            <div class="basket right">迷惑干扰词</div>
+            <button class="btn left">← 核心词<span class="key-hint">${keyHint.split("/")[0]}</span></button>
+            <button class="btn right">→ 干扰词<span class="key-hint">${keyHint.split("/")[1]}</span></button>
+        </div>
+    </div>`;
+}
+
+// ================= 创建 Lane 对象 =================
+function createLane(side, keyDesc, name, el){
+    const laneArea = el.querySelector(".lane-area");
+    return {
+        side,
+        name,
+        el,
+        keyDesc,
+        okEl: el.querySelector(".ok"),
+        failEl: el.querySelector(".fail"),
+        scoreEl: el.querySelector(".score"),
+        timeEl: el.querySelector(".time"),
+        tipEl: laneArea.querySelector(".tip"),
+        btnLeft: laneArea.querySelector(".btn.left"),
+        btnRight: laneArea.querySelector(".btn.right"),
+        ok: 0, fail: 0, score: 0,
+        remain: GAME_TIME,
+        speed: INIT_SPEED,
+        wordObj: null,
+        running: false,
+        rafId: null,
+
+        init(){
+            this.btnLeft.onclick = ()=>this.judge(true);
+            this.btnRight.onclick = ()=>this.judge(false);
+            this.updateUI();
+        },
+        start(){
+            this.init();
+            this.running = true;
+            this.loop();
+            this.tick();
+        },
+        stop(){
+            this.running = false;
+            if(this.wordObj && this.wordObj.el) this.wordObj.el.remove();
+            this.wordObj = null;
+            if(this.rafId) cancelAnimationFrame(this.rafId);
+        },
+        updateUI(){
+            this.okEl.innerText = this.ok;
+            this.failEl.innerText = this.fail;
+            this.scoreEl.innerText = this.score;
+            this.timeEl.innerText = this.remain;
+        },
+        showTip(txt){
+            this.tipEl.innerText = txt;
+            let _this = this;
+            setTimeout(()=>{ if(_this.tipEl) _this.tipEl.innerText = "" }, 900);
+        },
+        spawnWord(){
+            if(this.wordObj) return;
+            const isRight = Math.random() > 0.42;
+            const text = isRight
+                ? rightList[Math.floor(Math.random()*rightList.length)]
+                : wrongList[Math.floor(Math.random()*wrongList.length)];
+            const wordEl = document.createElement("div");
+            wordEl.className = "word";
+            wordEl.innerText = text;
+            wordEl.style.left = "50%";
+            wordEl.style.transform = "translateX(-50%)";
+            laneArea.appendChild(wordEl);
+            this.wordObj = { el: wordEl, data: {text, isRight}, y: 0 };
+        },
+        judge(chooseRight){
+            if(!this.wordObj) return;
+            const correct = chooseRight === this.wordObj.data.isRight;
+            if(correct){
+                this.ok++;
+                this.score += 12;
+                this.showTip("✅ 正确！");
+            }else{
+                this.fail++;
+                this.showTip("❌ 错误！");
+            }
+            this.wordObj.el.remove();
+            this.wordObj = null;
+            this.updateUI();
+        },
+        loop(){
+            if(!this.running) return;
+            if(this.wordObj){
+                this.wordObj.y += this.speed;
+                this.wordObj.el.style.top = this.wordObj.y + "px";
+                if(this.wordObj.y > laneArea.clientHeight - 120){
+                    this.judge(!this.wordObj.data.isRight);
+                }
+            }
+            this.spawnWord();
+            this.rafId = requestAnimationFrame(()=>this.loop());
+        },
+        tick(){
+            if(!this.running) return;
+            const id = setInterval(()=>{
+                if(!this.running){ clearInterval(id); return; }
+                this.remain--;
+                if(this.remain % 15 === 0 && this.remain < GAME_TIME){
+                    this.speed += SPEED_STEP;
+                    this.showTip("⚡ 加速！");
+                }
+                if(this.remain <= 0){
+                    clearInterval(id);
+                    this.running = false;
+                    this.updateUI();
+                    checkGameOver();
+                }else{
+                    this.updateUI();
+                }
+            }, 1000);
+            laneTimers.push(id);
+        }
+    };
+}
+
+// ================= 游戏结束判定 =================
+function checkGameOver(){
+    if(mode === "solo"){
+        if(lanes.length > 0 && lanes[0].remain <= 0){
+            lanes[0].stop();
+            showSoloResult();
+        }
+    }else{
+        const allDone = lanes.every(l => l.remain <= 0 || !l.running);
+        if(allDone) showPKResult();
+    }
+}
+function showSoloResult(){
+    const l = lanes[0];
+    document.getElementById("result-title").innerText = "游戏结束";
+    document.getElementById("result-content").innerHTML =
+        `<div class="score-line">🎯 ${l.name}</div>
+         <div class="score-line">✅ 正确：${l.ok}　❌ 失误：${l.fail}</div>
+         <div class="winner">最终得分：${l.score}</div>`;
+    document.getElementById("mask").classList.add("show");
+}
+function showPKResult(){
+    document.getElementById("result-title").innerText = "⚔️ PK 结束";
+    const [L, R] = lanes;
+    let html = `<div class="score-line blue">🔵 ${L.name}：${L.score} 分（✅${L.ok} ❌${L.fail}）</div>
+                <div class="score-line red">🔴 ${R.name}：${R.score} 分（✅${R.ok} ❌${R.fail}）</div>`;
+    if(L.score > R.score) html += `<div class="winner">🏆 蓝方 ${L.name} 获胜！</div>`;
+    else if(R.score > L.score) html += `<div class="winner">🏆 红方 ${R.name} 获胜！</div>`;
+    else html += `<div class="winner">🤝 平局！</div>`;
+    document.getElementById("result-content").innerHTML = html;
+    document.getElementById("mask").classList.add("show");
+}
+
+function stopAllGames(){
+    lanes.forEach(l => l.stop());
+    laneTimers.forEach(id => clearInterval(id));
+    laneTimers = [];
+    lanes = [];
+}
+
+// ================= 键盘监听 =================
+document.onkeydown = function(e){
+    if(e.code === "KeyH"){
+        const p = document.getElementById("bankPanel");
+        p.style.display = p.style.display === "block" ? "none" : "block";
+        return;
+    }
+    if(mode === "solo"){
+        if(e.code === "ArrowLeft")  lanes[0] && lanes[0].judge(true);
+        if(e.code === "ArrowRight") lanes[0] && lanes[0].judge(false);
+    }else{
+        const leftLane = lanes.find(l => l.side === "L");
+        const rightLane = lanes.find(l => l.side === "R");
+        if(leftLane){
+            if(e.code === "KeyA") leftLane.judge(true);
+            if(e.code === "KeyD") leftLane.judge(false);
+        }
+        if(rightLane){
+            if(e.code === "ArrowLeft")  rightLane.judge(true);
+            if(e.code === "ArrowRight") rightLane.judge(false);
+        }
+    }
+};
+</script>
+</body>
+</html>
