@@ -391,6 +391,7 @@ function buildLaneHTML(side, name, size, color){
 // ================= 创建 Lane 对象 =================
 function createLane(side, keyDesc, name, el){
     const laneArea = el.querySelector(".lane-area");
+    function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a }
     return {
         side,
         name,
@@ -409,6 +410,8 @@ function createLane(side, keyDesc, name, el){
         wordObj: null,
         running: false,
         rafId: null,
+        rightPool: [],
+        wrongPool: [],
 
         init(){
             this.btnLeft.onclick = ()=>this.judge(true);
@@ -417,12 +420,16 @@ function createLane(side, keyDesc, name, el){
         },
         start(){
             this.init();
+            this.rightPool = shuffle(rightList);
+            this.wrongPool = shuffle(wrongList);
             this.running = true;
             this.loop();
             this.tick();
         },
         stop(){
             this.running = false;
+            this.rightPool = [];
+            this.wrongPool = [];
             if(this.wordObj && this.wordObj.el) this.wordObj.el.remove();
             this.wordObj = null;
             if(this.rafId) cancelAnimationFrame(this.rafId);
@@ -441,9 +448,14 @@ function createLane(side, keyDesc, name, el){
         spawnWord(){
             if(this.wordObj) return;
             const isRight = Math.random() > 0.42;
-            const text = isRight
-                ? rightList[Math.floor(Math.random()*rightList.length)]
-                : wrongList[Math.floor(Math.random()*wrongList.length)];
+            let text;
+            if(isRight){
+                if(this.rightPool.length === 0) this.rightPool = shuffle(rightList);
+                text = this.rightPool.pop();
+            }else{
+                if(this.wrongPool.length === 0) this.wrongPool = shuffle(wrongList);
+                text = this.wrongPool.pop();
+            }
             const wordEl = document.createElement("div");
             wordEl.className = "word";
             wordEl.innerText = text;
